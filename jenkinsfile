@@ -1,0 +1,55 @@
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Downloading source code from GitHub'
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Building application'
+                sh 'bash build.sh'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Testing application'
+                sh 'bash test.sh'
+            }
+        }
+
+        stage('Validation') {
+            steps {
+                echo 'Validating application build'
+
+                sh '''
+                    test -s build/index.html
+                    grep -q "Welcome to Jenkins CI/CD" build/index.html
+
+                    echo "Validation successful"
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'SUCCESS: All pipeline stages completed'
+        }
+
+        failure {
+            echo 'FAILURE: Please check Console Output'
+        }
+
+        always {
+            echo 'Pipeline execution finished'
+        }
+    }
+}
